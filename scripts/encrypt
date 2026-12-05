@@ -2,3 +2,7 @@
 
 export SOPS_AGE_RECIPIENTS=$(cat age-keys.txt)
 sops --encrypt .env > .env.sops
+sops --encrypt database/seed/schema.dump > database/seed/schema.dump.sops
+for f in database/seed/base/*.csv database/seed/current/*.csv database/seed/functions.sql; do
+  sops --encrypt "$f" >  "$f.sops"
+done
