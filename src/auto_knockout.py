@@ -435,10 +435,9 @@ def _format_mulligan_save_line(group):
     mentions = format_natural_language_list(
         f"<@{event.discord_id}>" for event in group
     )
-    mulligan_day = group[0].mulligan_day
     remaining_days = format_day_list(group[0].remaining_checkin_days)
     verb = "was" if len(group) == 1 else "were"
-    line = f"- {mentions} {verb} saved by a mulligan on {mulligan_day}"
+    line = f"- {mentions} {verb} saved by a mulligan"
     if remaining_days:
         avoid = "to avoid knockout" if len(group) == 1 else "to avoid a knockout"
         line += f" and must check in on {remaining_days} {avoid}"
@@ -455,13 +454,10 @@ def build_auto_knockout_alert_message(events):
 
     mulligan_groups = {}
     for event in mulligans:
-        key = (event.mulligan_day, event.remaining_checkin_days)
+        key = event.remaining_checkin_days
         mulligan_groups.setdefault(key, []).append(event)
 
-    for _, group in sorted(
-        mulligan_groups.items(),
-        key=lambda item: (item[0][0] or "", item[0][1]),
-    ):
+    for _, group in sorted(mulligan_groups.items()):
         lines.append(_format_mulligan_save_line(group))
 
     warning_groups = {}

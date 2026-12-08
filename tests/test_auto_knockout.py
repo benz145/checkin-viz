@@ -822,7 +822,7 @@ class AutoKnockoutTests(unittest.TestCase):
         self.assertEqual(
             message,
             "## Warnings\n"
-            "- <@123> was saved by a mulligan on Saturday and must check in "
+            "- <@123> was saved by a mulligan and must check in "
             "on Sunday to avoid knockout.",
         )
 
@@ -852,7 +852,7 @@ class AutoKnockoutTests(unittest.TestCase):
                     challenge_week_id=10,
                     discord_id="222",
                     mulligan_checkin_id=2,
-                    mulligan_day="Saturday",
+                    mulligan_day="Friday",
                     remaining_checkin_days=("Sunday",),
                 ),
                 AutoKnockoutEvent(
@@ -874,7 +874,7 @@ class AutoKnockoutTests(unittest.TestCase):
         self.assertEqual(
             message,
             "## Warnings\n"
-            "- <@111>, <@222>, and <@333> were saved by a mulligan on Saturday "
+            "- <@111>, <@222>, and <@333> were saved by a mulligan "
             "and must check in on Sunday to avoid a knockout.",
         )
 
@@ -940,7 +940,7 @@ class AutoKnockoutTests(unittest.TestCase):
             "## Knockouts\n"
             "- <@111> has been knocked out with 0/2 T1+ check-ins this week.\n"
             "## Warnings\n"
-            "- <@222> was saved by a mulligan on Saturday and must check in "
+            "- <@222> was saved by a mulligan and must check in "
             "on Sunday to avoid knockout.\n"
             "- ⚠️ <@333> must check in on Saturday and Sunday "
             "to avoid using a mulligan.",
