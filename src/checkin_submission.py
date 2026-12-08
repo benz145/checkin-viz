@@ -82,15 +82,13 @@ async def send_checkin_feedback(message, tier, saved):
                     or medal.personal_previous_tier is None
                 ):
                     medal_display += f" ({period})"
-                record_message = (
-                    f"<@{medal.discord_id}> earned {medal_display} "
-                    f"with a {medal.checkin_tier} check-in"
-                )
+                record_message = f"<@{medal.discord_id}> earned {medal_display}"
                 if medal.personal_previous_tier is not None:
                     previous_date = medal.personal_previous_date
                     date_text = f"{previous_date:%B} {previous_date.day}, {previous_date:%Y}"
                     record_message += (
-                        f", exceeding their {medal.personal_previous_tier} "
+                        f" with a {medal.checkin_tier} check-in, "
+                        f"exceeding their {medal.personal_previous_tier} "
                         f"check-in on {date_text}"
                     )
                 personal_messages.append(record_message + "!")
@@ -108,9 +106,8 @@ async def send_checkin_feedback(message, tier, saved):
                 # Earned (no previous holder or invalid steal data)
                 key = (medal.discord_id, "earned", None)
 
-            checkin_tier = medal.checkin_tier if key[1] == "earned" else None
             grouped_medals[key].append(
-                format_medal_display(medal.medal_name, medal.medal_emoji, checkin_tier)
+                format_medal_display(medal.medal_name, medal.medal_emoji)
             )
 
         # Format grouped messages

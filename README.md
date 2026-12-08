@@ -100,15 +100,15 @@ earn it again. Automatic mulligan check-ins do not count.
 
 The medal is saved in the existing medal history and cannot be stolen. Both typed
 and calculator-submitted check-ins announce it immediately, including during the
-early-week silence window for other medals. Announcements mention the participant
-and include the new tier; when there is a previous record, they also include its
-tier and original local check-in date. If that tier was achieved more than once,
+early-week silence window for other medals. Announcements mention the participant.
+When a record improves, the announcement includes the new tier and the previous
+tier and its original local check-in date. If that tier was achieved more than once,
 the date it was first achieved is used. Removing a check-in with `/uncheckin`
 also removes its medal, and future comparisons use the remaining history.
 
 Examples:
 
-- `@user earned 🏆 Highest Ever Personal Tier with a T5 check-in!`
+- `@user earned 🏆 Highest Ever Personal Tier!`
 - `@user earned 🏆 Highest Ever Personal Tier with a T12 check-in, exceeding their T9 check-in on January 2, 2025!`
 
 Two additional non-stealable 🏆 records use the same numeric-tier, first-record,
