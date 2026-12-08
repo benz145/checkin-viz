@@ -228,7 +228,7 @@ def collect_highest_tier_challenge_with_details(medal_records):
     return d
 
 
-def render_achievement_line(emote, label, discord_dict):
+def render_achievement_line(emote, label, discord_dict, tiers=None):
     """Render an achievement line with mentions and counts.
     Users with higher counts are listed first.
     Format: blockquote with h3 header.
@@ -239,6 +239,8 @@ def render_achievement_line(emote, label, discord_dict):
     # Sort by count in descending order (highest count first)
     for discord_id, count in sorted(discord_dict.items(), key=lambda x: -x[1]):
         tag = format_discord_mention(discord_id)
+        if tiers and discord_id in tiers:
+            tag += f" ({tiers[discord_id]})"
         if count > 1:
             tag += f" (x{count})"
         tags.append(tag)
@@ -363,11 +365,20 @@ def gather_achievements(challenge_id):
             )
         )
 
-    personal_records = any(week_achievements.get(name) for name in PERSONAL_TIER_MEDALS)
-    for name in sorted(PERSONAL_TIER_MEDALS):
+    personal_best_tiers = {}
+    for medal in final_week_medals:
+        if medal.medal_name == "highest_tier_personal" and medal.discord_id and medal.checkin_tier:
+            previous = personal_best_tiers.get(medal.discord_id)
+            if previous is None or int(medal.checkin_tier[1:]) > int(previous[1:]):
+                personal_best_tiers[medal.discord_id] = medal.checkin_tier
+
+    personal_records = False
+    for name in ("highest_tier_personal", "highest_tier_personal_year"):
         records = week_achievements.get(name, {})
         if records:
-            lines.append(render_achievement_line("🏆", nice_medal_names[name], records))
+            personal_records = True
+            tiers = personal_best_tiers if name == "highest_tier_personal" else None
+            lines.append(render_achievement_line("🏆", nice_medal_names[name], records, tiers))
 
     # Group 2: Medal achievements
     gold_week = week_achievements.get("gold", {})

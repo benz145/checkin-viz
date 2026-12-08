@@ -187,7 +187,10 @@ class MedalOwnerTests(unittest.IsolatedAsyncioTestCase):
                 await submission.send_checkin_feedback(message, "T12", saved)
                 reply = message.reply.call_args.args[0]
                 self.assertIn(phrase, reply)
-                self.assertIn("Highest Weekly Tier**__ (T12)", reply)
+                if row.stolen_discord_id is None:
+                    self.assertIn("Highest Weekly Tier**__ (T12)", reply)
+                else:
+                    self.assertNotIn("(T12)", reply)
                 self.assertIn("<@123>", reply)
                 self.assertNotIn("<@999>", reply)
                 self.assertNotIn("<@888>", reply)

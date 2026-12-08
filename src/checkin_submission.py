@@ -77,7 +77,10 @@ async def send_checkin_feedback(message, tier, saved):
             if medal.medal_name in PERSONAL_TIER_MEDALS:
                 medal_display = format_medal_display(medal.medal_name, medal.medal_emoji)
                 period = getattr(medal, "personal_period_label", None)
-                if period:
+                if period and (
+                    medal.medal_name != "highest_tier_personal_season"
+                    or medal.personal_previous_tier is None
+                ):
                     medal_display += f" ({period})"
                 record_message = (
                     f"<@{medal.discord_id}> earned {medal_display} "
@@ -105,8 +108,9 @@ async def send_checkin_feedback(message, tier, saved):
                 # Earned (no previous holder or invalid steal data)
                 key = (medal.discord_id, "earned", None)
 
+            checkin_tier = medal.checkin_tier if key[1] == "earned" else None
             grouped_medals[key].append(
-                format_medal_display(medal.medal_name, medal.medal_emoji, medal.checkin_tier)
+                format_medal_display(medal.medal_name, medal.medal_emoji, checkin_tier)
             )
 
         # Format grouped messages

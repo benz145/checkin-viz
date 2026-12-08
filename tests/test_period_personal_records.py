@@ -53,7 +53,8 @@ class PeriodAnnouncementTests(unittest.IsolatedAsyncioTestCase):
             self.row("highest_tier_personal_season"), self.row("highest_tier_personal_year")
         ], False)
         reply = message.reply.call_args.args[0]
-        self.assertIn("Highest Seasonal Personal Tier**__ (Summer 2026)", reply)
+        self.assertIn("Highest Seasonal Personal Tier**__ with a T12 check-in", reply)
+        self.assertNotIn("(Summer 2026)", reply)
         self.assertIn("Highest Yearly Personal Tier**__ (2026)", reply)
         self.assertEqual(reply.count("<@123>"), 2)
         self.assertEqual(reply.count("exceeding their T9 check-in on June 2, 2026!"), 2)
@@ -98,6 +99,22 @@ class PeriodAnnouncementTests(unittest.IsolatedAsyncioTestCase):
             *[self.row(name) for name in SILENT_MEDALS], self.row("highest_tier_personal_year")
         ])
         self.assertEqual(counts, {"highest_tier_personal_year": {"123": 1}})
+
+    def test_challenge_summary_shows_best_all_time_award_tier_and_hides_seasonal(self):
+        highest = self.row("highest_tier_personal")
+        earlier = self.row("highest_tier_personal")
+        earlier.checkin_tier = "T9"
+        rows = [highest, earlier, self.row("highest_tier_personal_season"),
+                self.row("highest_tier_personal_year")]
+        with (
+            patch.object(testpodium, "get_final_medal_holders_per_week", return_value=rows),
+            patch.object(testpodium, "get_final_medal_holders_challenge_wide", return_value=[]),
+            patch.object(testpodium, "calculate_total_score", return_value={}),
+        ):
+            summary = "\n".join(testpodium.gather_achievements(2))
+        self.assertIn("Highest Ever Personal Tier:** \n> <@123> (T12) (x2)", summary)
+        self.assertNotIn("Highest Seasonal Personal Tier", summary)
+        self.assertIn("Highest Yearly Personal Tier", summary)
 
     def test_medal_case_period_titles_tiers_dates_and_empty_record(self):
         periods = [NS(scope="season", label="Summer 2026", tier="T12", record_date=date(2026, 6, 2)),
