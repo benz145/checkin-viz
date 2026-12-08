@@ -19,11 +19,12 @@ from medal_roundup import (
 )
 
 
-def standing(discord_id, medal_name, medal_emoji=""):
+def standing(discord_id, medal_name, medal_emoji="", checkin_tier=None):
     return SimpleNamespace(
         discord_id=discord_id,
         medal_name=medal_name,
         medal_emoji=medal_emoji,
+        checkin_tier=checkin_tier,
     )
 
 
@@ -144,13 +145,25 @@ class TestOpeningMedalRoundupMessage(unittest.TestCase):
         message = build_opening_medal_roundup_message(
             [
                 standing("1002", "earliest_for_week", "☀️"),
-                standing("1002", "highest_tier_week", "💪"),
+                standing("1002", "highest_tier_week", "💪", "T5"),
             ]
         )
         self.assertEqual(
             message,
             "## Opening Medal Roundup\n"
-            "- <@1002> currently holds 💪 __**Highest Weekly Tier**__.",
+            "- <@1002> currently holds 💪 __**Highest Weekly Tier**__ (T5).",
+        )
+
+    def test_personal_record_tier_belongs_to_each_recipient(self):
+        message = build_opening_medal_roundup_message([
+            standing("1001", "highest_tier_personal_season", "🏆", "T3"),
+            standing("1002", "highest_tier_personal_season", "🏆", "T4"),
+        ])
+        self.assertEqual(
+            message,
+            "## Opening Medal Roundup\n"
+            "- <@1001> earned 🏆 __**Highest Seasonal Personal Tier**__ (T3).\n"
+            "- <@1002> earned 🏆 __**Highest Seasonal Personal Tier**__ (T4).",
         )
 
     def test_challenge_scoped_holds_alongside_week_medal(self):

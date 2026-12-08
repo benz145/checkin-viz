@@ -59,7 +59,7 @@ class PersonalTierFeedbackTests(unittest.IsolatedAsyncioTestCase):
     async def test_personal_record_and_other_medals_share_one_reply(self):
         other = NS(
             checkin_id=42, discord_id="123", medal_name="highest_tier_week", medal_emoji="💪",
-            stolen_checkin_challenger_name=None, stolen_discord_id=None,
+            stolen_checkin_challenger_name=None, stolen_discord_id=None, checkin_tier="T12",
         )
         message = await self.feedback(extra=[other])
         message.reply.assert_awaited_once()

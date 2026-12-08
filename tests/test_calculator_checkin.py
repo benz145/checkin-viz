@@ -181,12 +181,13 @@ class MedalOwnerTests(unittest.IsolatedAsyncioTestCase):
         message = NS(author=NS(id=999), add_reaction=AsyncMock(), reply=AsyncMock())
         saved = submission.SavedCheckin(42, NS(id=7, challenge_id=2, start=date(2026, 9, 7)))
         def medal(owner, previous=None, checkin_id=42):
-            return NS(checkin_id=checkin_id, discord_id=owner, medal_name="highest_tier_week", medal_emoji="💪", stolen_discord_id=previous, stolen_checkin_challenger_name="Previous" if previous else None)
+            return NS(checkin_id=checkin_id, discord_id=owner, medal_name="highest_tier_week", medal_emoji="💪", checkin_tier="T12", stolen_discord_id=previous, stolen_checkin_challenger_name="Previous" if previous else None)
         for row, phrase in ((medal("123"), "<@123> earned"), (medal("123", "456"), "from <@456>!"), (medal("123", "123"), "<@123> still holds")):
             with self.subTest(phrase=phrase), patch.object(submission.medals, "update_medal_table"), patch.object(submission.medal_log, "get_medal_log", return_value=[row, medal("888", checkin_id=99)]), patch.object(submission, "should_suppress_medal_announcements", return_value=False):
                 await submission.send_checkin_feedback(message, "T12", saved)
                 reply = message.reply.call_args.args[0]
                 self.assertIn(phrase, reply)
+                self.assertIn("Highest Weekly Tier**__ (T12)", reply)
                 self.assertIn("<@123>", reply)
                 self.assertNotIn("<@999>", reply)
                 self.assertNotIn("<@888>", reply)

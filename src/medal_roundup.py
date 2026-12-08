@@ -62,9 +62,12 @@ def describe_medal(medal_name):
     return nice_medal_names.get(medal_name, fallback)
 
 
-def format_medal_display(medal_name, medal_emoji):
+def format_medal_display(medal_name, medal_emoji, checkin_tier=None):
     emoji = medal_emoji or ""
-    return f"{emoji} __**{describe_medal(medal_name)}**__".strip()
+    display = f"{emoji} __**{describe_medal(medal_name)}**__".strip()
+    if medal_name.startswith("highest_tier_") and checkin_tier:
+        display += f" ({checkin_tier})"
+    return display
 
 
 def build_opening_medal_roundup_message(standings):
@@ -89,7 +92,7 @@ def build_opening_medal_roundup_message(standings):
             by_user[discord_id] = {"earned": [], "holds": []}
             user_order.append(discord_id)
 
-        display = format_medal_display(row.medal_name, row.medal_emoji)
+        display = format_medal_display(row.medal_name, row.medal_emoji, row.checkin_tier)
         if row.medal_name in NON_STEALABLE_MEDALS:
             by_user[discord_id]["earned"].append(display)
         else:

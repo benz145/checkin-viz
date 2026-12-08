@@ -7,7 +7,7 @@ from base_queries import challenger_by_discord_id, get_current_challenge_week, i
 from helpers import fetchone, with_psycopg
 import medals
 import medal_log
-from medal_roundup import should_suppress_medal_announcements, describe_medal
+from medal_roundup import format_medal_display, should_suppress_medal_announcements
 from medal_constants import PERSONAL_TIER_MEDALS, SILENT_MEDALS
 
 
@@ -74,11 +74,8 @@ async def send_checkin_feedback(message, tier, saved):
         personal_messages = []
 
         for medal in relevant_medals:
-            nice_name = describe_medal(medal.medal_name)
-            emoji = medal.medal_emoji or ""
-            medal_display = f"{emoji} __**{nice_name}**__".strip()
-
             if medal.medal_name in PERSONAL_TIER_MEDALS:
+                medal_display = format_medal_display(medal.medal_name, medal.medal_emoji)
                 period = getattr(medal, "personal_period_label", None)
                 if period:
                     medal_display += f" ({period})"
@@ -108,7 +105,9 @@ async def send_checkin_feedback(message, tier, saved):
                 # Earned (no previous holder or invalid steal data)
                 key = (medal.discord_id, "earned", None)
 
-            grouped_medals[key].append(medal_display)
+            grouped_medals[key].append(
+                format_medal_display(medal.medal_name, medal.medal_emoji, medal.checkin_tier)
+            )
 
         # Format grouped messages
         # Sort so earned messages come before stolen/still_holds messages
